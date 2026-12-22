@@ -189,12 +189,6 @@ function md5(str){
   return toHex(a)+toHex(b)+toHex(c)+toHex(d);
 }
 
-async function computeHash(algo, text){
-  if(algo === 'md5') return md5(text);
-  if(algo === 'sha1') return await sha('SHA-1', text);
-  return await sha('SHA-256', text);
-}
-
 function hexToBits(hex){
   return hex.split('').map(ch => parseInt(ch,16).toString(2).padStart(4,'0')).join('');
 }
@@ -229,11 +223,15 @@ function renderDiff(hashA, hashB){
 let currentAlgo = 'sha256';
 const algoMap = { sha256: 'SHA-256', sha1: 'SHA-1', md5: 'md5' };
 
+let latestRun = 0;
+
 async function update(){
+  const run = ++latestRun;
   const a = document.getElementById('inputA').value;
   const b = document.getElementById('inputB').value;
   const hashA = currentAlgo === 'md5' ? md5(a) : await sha(algoMap[currentAlgo], a);
   const hashB = currentAlgo === 'md5' ? md5(b) : await sha(algoMap[currentAlgo], b);
+  if(run !== latestRun) return; // a newer keystroke already started
   renderDiff(hashA, hashB);
 }
 
